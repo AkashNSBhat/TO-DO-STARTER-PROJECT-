@@ -351,8 +351,8 @@ export const MoviesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Search Input Bar */}
-      <div className="max-w-md">
+      {/* Search Input Bar (Expands while searching) */}
+      <div className="w-full max-w-xs focus-within:max-w-xl transition-all duration-300 ease-out">
         <Input
           value={searchQuery}
           onChange={setSearchQuery}

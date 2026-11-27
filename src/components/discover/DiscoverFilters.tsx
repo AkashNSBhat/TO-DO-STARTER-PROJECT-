@@ -75,15 +75,15 @@ export const DiscoverFilters: React.FC<DiscoverFiltersProps> = ({
     <div className="flex flex-col gap-3.5 mb-6 bg-charcoal-900/40 p-4 rounded-xl border border-charcoal-800">
       {/* Search Bar & Reset Row */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        {/* Search Input */}
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-charcoal-400 pointer-events-none" />
+        {/* Search Input (Expands and illuminates on search focus) */}
+        <div className="relative flex-1 group transition-all duration-300">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-charcoal-400 group-focus-within:text-teal-400 pointer-events-none transition-colors" />
           <input
             type="text"
             placeholder="Search by title, alternate title (e.g., Kantara, ಕಾಂತಾರ, Dark, 3 Idiots)..."
             value={filters.searchQuery || ""}
             onChange={handleSearchChange}
-            className="w-full pl-10 pr-9 py-2 rounded-lg bg-charcoal-950 border border-charcoal-700/80 text-charcoal-100 placeholder-charcoal-500 text-sm focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all"
+            className="w-full pl-10 pr-9 py-2 rounded-lg bg-charcoal-950 border border-charcoal-700/80 text-charcoal-100 placeholder-charcoal-500 text-sm focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/25 transition-all duration-300"
           />
           {filters.searchQuery ? (
             <button

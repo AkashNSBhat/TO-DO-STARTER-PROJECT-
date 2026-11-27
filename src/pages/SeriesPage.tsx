@@ -765,8 +765,8 @@ export const SeriesPage: React.FC = () => {
               )}
             </div>
 
-            {/* Search bar */}
-            <div className="w-full sm:w-72">
+            {/* Search bar (Expands while searching) */}
+            <div className="w-full sm:w-64 sm:focus-within:w-96 transition-all duration-300 ease-out">
               <Input
                 value={searchQuery}
                 onChange={setSearchQuery}

@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from "react";
-import { Search, Bell, Moon, Sun, Settings, Menu, Smartphone } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { Search, Bell, Moon, Sun, Settings, Menu, Smartphone, X } from "lucide-react";
 import { NavTab } from "./Sidebar";
 import { Theme } from "../../hooks/useTheme";
 import { useSettings } from "../../hooks/useSettings";
+import { cn } from "../../lib/utils";
 
 interface HeaderProps {
   currentTab: NavTab;
@@ -37,6 +38,8 @@ export const Header: React.FC<HeaderProps> = ({
   const { settings } = useSettings();
   const userName = settings?.user_name || "Vincent";
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [searchValue, setSearchValue] = useState("");
+  const [isFocused, setIsFocused] = useState(false);
 
   // Formatted date badge matching screenshot: "18 Nov 2026"
   const formattedDate = new Intl.DateTimeFormat("en-US", {
@@ -83,20 +86,60 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Center Search Bar with Visual Ctrl+K Hint */}
-      <div className="flex-1 max-w-sm mx-6 hidden md:block">
+      {/* Center Search Bar with Visual Ctrl+K Hint & Smooth Expansion */}
+      <div
+        className={cn(
+          "relative hidden md:block mx-4 transition-all duration-300 ease-out",
+          isFocused || searchValue ? "w-80 lg:w-[460px] flex-initial" : "w-48 lg:w-64 flex-initial"
+        )}
+      >
         <div className="relative flex items-center">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search
+            className={cn(
+              "w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-200",
+              isFocused ? "text-teal-600 dark:text-teal-400" : "text-slate-400"
+            )}
+          />
           <input
             ref={searchInputRef}
             type="text"
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setSearchValue("");
+                searchInputRef.current?.blur();
+              }
+            }}
             placeholder="Search anything..."
-            className="w-full bg-slate-100 dark:bg-[#1b1d22] border border-slate-200/80 dark:border-[#2a2d35] rounded-xl pl-9 pr-14 py-1.5 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-500 transition-colors"
+            className={cn(
+              "w-full bg-slate-100 dark:bg-[#1b1d22] border rounded-xl pl-9 pr-14 py-1.5 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition-all duration-300",
+              isFocused
+                ? "border-teal-500/80 dark:border-teal-400/80 shadow-md shadow-teal-500/10 ring-2 ring-teal-500/20 bg-white dark:bg-[#14171d]"
+                : "border-slate-200/80 dark:border-[#2a2d35]"
+            )}
           />
-          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 pointer-events-none">
-            <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#252830] text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700">
-              Ctrl K
-            </kbd>
+          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+            {searchValue ? (
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault(); // prevent blur before click
+                  setSearchValue("");
+                }}
+                className="p-0.5 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                title="Clear search"
+                aria-label="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#252830] text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700 pointer-events-none">
+                Ctrl K
+              </kbd>
+            )}
           </div>
         </div>
       </div>

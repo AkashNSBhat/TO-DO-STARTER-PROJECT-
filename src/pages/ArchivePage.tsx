@@ -399,8 +399,8 @@ export const ArchivePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Search Bar */}
-      <div className="max-w-md">
+      {/* Search Bar (Expands while searching) */}
+      <div className="w-full max-w-xs focus-within:max-w-xl transition-all duration-300 ease-out">
         <Input
           value={searchQuery}
           onChange={setSearchQuery}

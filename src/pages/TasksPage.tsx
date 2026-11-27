@@ -240,7 +240,7 @@ export const TasksPage: React.FC<TasksPageProps> = ({
           counts={counts}
         />
 
-        <div className="w-full md:w-72">
+        <div className="w-full md:w-64 md:focus-within:w-96 transition-all duration-300 ease-out">
           <Input
             value={searchQuery}
             onChange={setSearchQuery}

@@ -178,7 +178,7 @@ export const ActivityPage: React.FC = () => {
           })}
         </div>
 
-        <div className="w-full sm:w-64">
+        <div className="w-full sm:w-64 sm:focus-within:w-96 transition-all duration-300 ease-out">
           <Input
             value={searchQuery}
             onChange={setSearchQuery}
