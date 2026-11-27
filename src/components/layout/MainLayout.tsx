@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import { Sidebar, NavTab } from "./Sidebar";
 import { Header } from "./Header";
-import { StatusBar } from "./StatusBar";
 import { MobileNav } from "./MobileNav";
 import { ApkDownloadModal } from "../common/ApkDownloadModal";
 import { useDatabase } from "../../hooks/useDatabase";
-import { useAppInfo } from "../../hooks/useAppInfo";
 import { useTheme } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
 
@@ -25,8 +23,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   const [collapsed, setCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isApkModalOpen, setIsApkModalOpen] = useState(false);
-  const { status: dbStatus, loading: dbLoading } = useDatabase();
-  const { appInfo } = useAppInfo();
+  const { status: dbStatus } = useDatabase();
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -82,15 +79,6 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
             {children}
           </div>
         </main>
-
-        {/* Desktop Status Bar */}
-        <div className="hidden md:block">
-          <StatusBar
-            dbStatus={dbStatus}
-            appInfo={appInfo}
-            loading={dbLoading}
-          />
-        </div>
       </div>
 
       {/* Mobile Bottom Navigation Bar (md:hidden) */}

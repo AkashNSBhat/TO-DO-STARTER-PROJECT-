@@ -308,11 +308,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 1. SLIM LEFT ICON RAIL (Light & Dark Mode Adaptive)       */}
       {/* ========================================================= */}
       <aside className="w-16 h-screen bg-slate-100/95 dark:bg-[#11151d] border-r border-slate-200/90 dark:border-[#1f2430] flex flex-col items-center justify-between py-4 shrink-0 transition-colors">
-        {/* App Cube Logo */}
+        {/* App Brand Mark (Clean Identity - Not a duplicate nav button) */}
         <div className="flex flex-col items-center gap-6">
           <div
-            onClick={() => onSelectTab("dashboard")}
-            className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-teal-500/25 cursor-pointer hover:scale-105 active:scale-95 transition-all"
+            className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-teal-500/20 select-none"
             title="DAYMARK — Every day counts"
           >
             <Box className="w-5 h-5 text-white" />
