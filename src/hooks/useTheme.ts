@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { invoke } from "@tauri-apps/api/core";
 
-export type Theme = "dark" | "light" | "midnight" | "nord" | "sunset" | "forest";
+export type Theme = "dark" | "light" | "midnight" | "nord" | "sunset";
 
 export interface ThemeMeta {
   id: Theme;
@@ -77,21 +77,9 @@ export const THEMES_LIST: ThemeMeta[] = [
       border: "#44403c",
     },
   },
-  {
-    id: "forest",
-    name: "Emerald Pine",
-    category: "dark",
-    subtitle: "Deep Evergreen & Jade",
-    preview: {
-      bg: "#0d1614",
-      card: "#13221f",
-      accent: "#10b981",
-      border: "#27473f",
-    },
-  },
 ];
 
-const VALID_THEMES: Theme[] = ["dark", "light", "midnight", "nord", "sunset", "forest"];
+const VALID_THEMES: Theme[] = ["dark", "light", "midnight", "nord", "sunset"];
 
 const THEME_STORAGE_KEY = "daymark_theme";
 

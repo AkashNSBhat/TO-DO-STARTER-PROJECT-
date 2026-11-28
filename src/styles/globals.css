@@ -128,30 +128,6 @@
     --card-border: #44403c;
   }
 
-  /* Emerald Pine Theme (Deep Evergreen & Jade) */
-  [data-theme="forest"] {
-    --bg-primary: #0d1614;
-    --bg-secondary: #13221f;
-    --bg-tertiary: #1c322d;
-    --border-subtle: #27473f;
-    --text-primary: #ecfdf5;
-    --text-secondary: #a7f3d0;
-    --text-muted: #6ee7b7;
-
-    --accent: #10b981;
-    --accent-hover: #059669;
-    --accent-light: rgba(16, 185, 129, 0.15);
-    --accent-blue: #34d399;
-    --accent-teal: #10b981;
-    --accent-orange: #fb923c;
-    --accent-emerald: #10b981;
-    --accent-violet: #6ee7b7;
-    --accent-amber: #facc15;
-
-    --card-bg: #13221f;
-    --card-border: #27473f;
-  }
-
   html {
     color-scheme: light dark;
   }
@@ -288,30 +264,4 @@ button.bg-teal-500:active,
 [data-theme="sunset"] .dark\:border-\[\#22252c\],
 [data-theme="sunset"] .dark\:border-\[\#2a2d35\] {
   border-color: #44403c !important;
-}
-
-/* Emerald Pine */
-[data-theme="forest"] body,
-[data-theme="forest"] .dark\:bg-charcoal-900,
-[data-theme="forest"] .dark\:bg-\[\#1b1d21\] {
-  background-color: #0d1614 !important;
-}
-[data-theme="forest"] .dark\:bg-charcoal-950,
-[data-theme="forest"] .dark\:bg-\[\#11151d\],
-[data-theme="forest"] .dark\:bg-\[\#131518\] {
-  background-color: #080f0d !important;
-}
-[data-theme="forest"] .dark\:bg-charcoal-850,
-[data-theme="forest"] .dark\:bg-\[\#191b20\] {
-  background-color: #13221f !important;
-}
-[data-theme="forest"] .dark\:bg-charcoal-800,
-[data-theme="forest"] .dark\:bg-\[\#1b1d22\] {
-  background-color: #1c322d !important;
-}
-[data-theme="forest"] .dark\:border-\[\#1f2430\],
-[data-theme="forest"] .dark\:border-\[\#282c35\],
-[data-theme="forest"] .dark\:border-\[\#22252c\],
-[data-theme="forest"] .dark\:border-\[\#2a2d35\] {
-  border-color: #27473f !important;
 }
