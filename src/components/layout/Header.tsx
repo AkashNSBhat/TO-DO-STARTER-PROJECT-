@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Search, Bell, Moon, Sun, Settings, Menu, Smartphone, X } from "lucide-react";
+import { Search, Bell, Moon, Sun, Settings, Menu, Smartphone, X, Palette } from "lucide-react";
 import { NavTab } from "./Sidebar";
 import { Theme } from "../../hooks/useTheme";
 import { useSettings } from "../../hooks/useSettings";
@@ -172,17 +172,19 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-500" />
         </button>
 
-        {/* Theme Toggle */}
+        {/* Theme Quick Switcher */}
         <button
           onClick={onToggleTheme}
           className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1f2228] transition-colors cursor-pointer"
-          title={`Switch to ${theme === "dark" ? "Light" : "Dark"} theme`}
-          aria-label={`Switch to ${theme === "dark" ? "Light" : "Dark"} theme`}
+          title={`Theme: ${theme.toUpperCase()} (Click to cycle themes)`}
+          aria-label={`Current theme is ${theme}. Click to switch theme.`}
         >
-          {theme === "dark" ? (
-            <Sun className="w-4 h-4 text-amber-400" />
+          {theme === "light" ? (
+            <Sun className="w-4 h-4 text-amber-500" />
+          ) : theme === "dark" ? (
+            <Moon className="w-4 h-4 text-blue-400" />
           ) : (
-            <Moon className="w-4 h-4 text-slate-700" />
+            <Palette className="w-4 h-4 text-teal-400" />
           )}
         </button>
 

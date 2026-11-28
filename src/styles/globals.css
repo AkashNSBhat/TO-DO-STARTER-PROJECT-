@@ -30,7 +30,8 @@
   }
 
   /* Dark Mode (Balanced Google Material / Chrome Slate Palette) */
-  .dark {
+  .dark,
+  [data-theme="dark"] {
     --bg-primary: #1b1d21;
     --bg-secondary: #22252b;
     --bg-tertiary: #292d35;
@@ -53,6 +54,102 @@
     /* Card & chrome */
     --card-bg: #24272e;
     --card-border: #343944;
+  }
+
+  /* Deep Midnight Theme (AMOLED Navy & Sapphire) */
+  [data-theme="midnight"] {
+    --bg-primary: #0b0f19;
+    --bg-secondary: #111827;
+    --bg-tertiary: #1e293b;
+    --border-subtle: #1e293b;
+    --text-primary: #f0f6fc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --accent: #0ea5e9;
+    --accent-hover: #0284c7;
+    --accent-light: rgba(14, 165, 233, 0.15);
+    --accent-blue: #38bdf8;
+    --accent-teal: #38bdf8;
+    --accent-orange: #fb923c;
+    --accent-emerald: #34d399;
+    --accent-violet: #818cf8;
+    --accent-amber: #f59e0b;
+
+    --card-bg: #111827;
+    --card-border: #1e293b;
+  }
+
+  /* Nordic Frost Theme (Arctic Slate & Glacial Cyan) */
+  [data-theme="nord"] {
+    --bg-primary: #242933;
+    --bg-secondary: #2e3440;
+    --bg-tertiary: #3b4252;
+    --border-subtle: #434c5e;
+    --text-primary: #eceff4;
+    --text-secondary: #d8dee9;
+    --text-muted: #8892b0;
+
+    --accent: #88c0d0;
+    --accent-hover: #81a1c1;
+    --accent-light: rgba(136, 192, 208, 0.16);
+    --accent-blue: #81a1c1;
+    --accent-teal: #88c0d0;
+    --accent-orange: #d08770;
+    --accent-emerald: #a3be8c;
+    --accent-violet: #b48ead;
+    --accent-amber: #ebcb8b;
+
+    --card-bg: #2e3440;
+    --card-border: #434c5e;
+  }
+
+  /* Sunset Ember Theme (Warm Stone & Terracotta) */
+  [data-theme="sunset"] {
+    --bg-primary: #1c1917;
+    --bg-secondary: #292524;
+    --bg-tertiary: #383431;
+    --border-subtle: #44403c;
+    --text-primary: #fafaf9;
+    --text-secondary: #d6d3d1;
+    --text-muted: #a8a29e;
+
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --accent-light: rgba(245, 158, 11, 0.15);
+    --accent-blue: #fb923c;
+    --accent-teal: #f59e0b;
+    --accent-orange: #f97316;
+    --accent-emerald: #84cc16;
+    --accent-violet: #a855f7;
+    --accent-amber: #f59e0b;
+
+    --card-bg: #292524;
+    --card-border: #44403c;
+  }
+
+  /* Emerald Pine Theme (Deep Evergreen & Jade) */
+  [data-theme="forest"] {
+    --bg-primary: #0d1614;
+    --bg-secondary: #13221f;
+    --bg-tertiary: #1c322d;
+    --border-subtle: #27473f;
+    --text-primary: #ecfdf5;
+    --text-secondary: #a7f3d0;
+    --text-muted: #6ee7b7;
+
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --accent-light: rgba(16, 185, 129, 0.15);
+    --accent-blue: #34d399;
+    --accent-teal: #10b981;
+    --accent-orange: #fb923c;
+    --accent-emerald: #10b981;
+    --accent-violet: #6ee7b7;
+    --accent-amber: #facc15;
+
+    --card-bg: #13221f;
+    --card-border: #27473f;
   }
 
   html {
@@ -109,4 +206,112 @@ button.bg-teal-500:hover,
 button.bg-teal-500:active,
 .bg-teal-500:active {
   background-color: #124894 !important;
+}
+
+/* ========================================================= */
+/* Theme Surface & Frame Color Bridges                       */
+/* ========================================================= */
+
+/* Deep Midnight */
+[data-theme="midnight"] body,
+[data-theme="midnight"] .dark\:bg-charcoal-900,
+[data-theme="midnight"] .dark\:bg-\[\#1b1d21\] {
+  background-color: #0b0f19 !important;
+}
+[data-theme="midnight"] .dark\:bg-charcoal-950,
+[data-theme="midnight"] .dark\:bg-\[\#11151d\],
+[data-theme="midnight"] .dark\:bg-\[\#131518\] {
+  background-color: #070a10 !important;
+}
+[data-theme="midnight"] .dark\:bg-charcoal-850,
+[data-theme="midnight"] .dark\:bg-\[\#191b20\] {
+  background-color: #111827 !important;
+}
+[data-theme="midnight"] .dark\:bg-charcoal-800,
+[data-theme="midnight"] .dark\:bg-\[\#1b1d22\] {
+  background-color: #162032 !important;
+}
+[data-theme="midnight"] .dark\:border-\[\#1f2430\],
+[data-theme="midnight"] .dark\:border-\[\#282c35\],
+[data-theme="midnight"] .dark\:border-\[\#22252c\],
+[data-theme="midnight"] .dark\:border-\[\#2a2d35\] {
+  border-color: #1e293b !important;
+}
+
+/* Nordic Frost */
+[data-theme="nord"] body,
+[data-theme="nord"] .dark\:bg-charcoal-900,
+[data-theme="nord"] .dark\:bg-\[\#1b1d21\] {
+  background-color: #242933 !important;
+}
+[data-theme="nord"] .dark\:bg-charcoal-950,
+[data-theme="nord"] .dark\:bg-\[\#11151d\],
+[data-theme="nord"] .dark\:bg-\[\#131518\] {
+  background-color: #1d212a !important;
+}
+[data-theme="nord"] .dark\:bg-charcoal-850,
+[data-theme="nord"] .dark\:bg-\[\#191b20\] {
+  background-color: #2e3440 !important;
+}
+[data-theme="nord"] .dark\:bg-charcoal-800,
+[data-theme="nord"] .dark\:bg-\[\#1b1d22\] {
+  background-color: #3b4252 !important;
+}
+[data-theme="nord"] .dark\:border-\[\#1f2430\],
+[data-theme="nord"] .dark\:border-\[\#282c35\],
+[data-theme="nord"] .dark\:border-\[\#22252c\],
+[data-theme="nord"] .dark\:border-\[\#2a2d35\] {
+  border-color: #434c5e !important;
+}
+
+/* Sunset Ember */
+[data-theme="sunset"] body,
+[data-theme="sunset"] .dark\:bg-charcoal-900,
+[data-theme="sunset"] .dark\:bg-\[\#1b1d21\] {
+  background-color: #1c1917 !important;
+}
+[data-theme="sunset"] .dark\:bg-charcoal-950,
+[data-theme="sunset"] .dark\:bg-\[\#11151d\],
+[data-theme="sunset"] .dark\:bg-\[\#131518\] {
+  background-color: #141210 !important;
+}
+[data-theme="sunset"] .dark\:bg-charcoal-850,
+[data-theme="sunset"] .dark\:bg-\[\#191b20\] {
+  background-color: #292524 !important;
+}
+[data-theme="sunset"] .dark\:bg-charcoal-800,
+[data-theme="sunset"] .dark\:bg-\[\#1b1d22\] {
+  background-color: #383431 !important;
+}
+[data-theme="sunset"] .dark\:border-\[\#1f2430\],
+[data-theme="sunset"] .dark\:border-\[\#282c35\],
+[data-theme="sunset"] .dark\:border-\[\#22252c\],
+[data-theme="sunset"] .dark\:border-\[\#2a2d35\] {
+  border-color: #44403c !important;
+}
+
+/* Emerald Pine */
+[data-theme="forest"] body,
+[data-theme="forest"] .dark\:bg-charcoal-900,
+[data-theme="forest"] .dark\:bg-\[\#1b1d21\] {
+  background-color: #0d1614 !important;
+}
+[data-theme="forest"] .dark\:bg-charcoal-950,
+[data-theme="forest"] .dark\:bg-\[\#11151d\],
+[data-theme="forest"] .dark\:bg-\[\#131518\] {
+  background-color: #080f0d !important;
+}
+[data-theme="forest"] .dark\:bg-charcoal-850,
+[data-theme="forest"] .dark\:bg-\[\#191b20\] {
+  background-color: #13221f !important;
+}
+[data-theme="forest"] .dark\:bg-charcoal-800,
+[data-theme="forest"] .dark\:bg-\[\#1b1d22\] {
+  background-color: #1c322d !important;
+}
+[data-theme="forest"] .dark\:border-\[\#1f2430\],
+[data-theme="forest"] .dark\:border-\[\#282c35\],
+[data-theme="forest"] .dark\:border-\[\#22252c\],
+[data-theme="forest"] .dark\:border-\[\#2a2d35\] {
+  border-color: #27473f !important;
 }

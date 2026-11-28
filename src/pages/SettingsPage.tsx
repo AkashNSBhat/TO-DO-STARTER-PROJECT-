@@ -3,8 +3,6 @@ import {
   Settings,
   HardDrive,
   RefreshCw,
-  Sun,
-  Moon,
   Download,
   Upload,
   RotateCcw,
@@ -13,6 +11,7 @@ import {
   User,
   Smartphone,
   ExternalLink,
+  Check,
 } from "lucide-react";
 import { Card } from "../components/common/Card";
 import { Button } from "../components/common/Button";
@@ -30,8 +29,7 @@ export const SettingsPage: React.FC = () => {
   const { status: dbStatus, refreshStatus } = useDatabase();
   const { appInfo } = useAppInfo();
   const { settings, updateSetting } = useSettings();
-  const { theme, setTheme } = useTheme();
-  const isDark = theme === "dark";
+  const { theme, setTheme, themes } = useTheme();
 
   const [userName, setUserName] = useState(settings.user_name || "Akash");
   const [dailyGoalTarget, setDailyGoalTarget] = useState(
@@ -156,43 +154,69 @@ export const SettingsPage: React.FC = () => {
         {/* Appearance & Themes */}
         <Card
           title="Desktop Appearance"
-          subtitle="Customize dark obsidian or light mode"
+          subtitle="Choose from 6 handcrafted visual themes"
         >
           <div className="space-y-4 pt-2">
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setTheme("dark")}
-                className={cn(
-                  "p-4 rounded-xl border flex flex-col items-center justify-center gap-2 transition-all cursor-pointer",
-                  isDark
-                    ? "bg-charcoal-850 border-teal-500 text-teal-400 shadow-md ring-1 ring-teal-500"
-                    : "bg-slate-50 dark:bg-charcoal-900 border-slate-200 dark:border-charcoal-700 text-slate-500 hover:text-slate-900 dark:hover:text-slate-200"
-                )}
-              >
-                <Moon className="w-6 h-6" />
-                <span className="text-xs font-bold">Obsidian Dark</span>
-                <span className="text-[10px] text-slate-400">Default Palette</span>
-              </button>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {themes.map((t) => {
+                const isSelected = theme === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTheme(t.id)}
+                    className={cn(
+                      "p-3 rounded-xl border text-left flex flex-col justify-between gap-2.5 transition-all cursor-pointer relative group",
+                      isSelected
+                        ? "bg-slate-100 dark:bg-charcoal-850 border-teal-500 shadow-sm ring-1 ring-teal-500/50"
+                        : "bg-slate-50/80 dark:bg-charcoal-900 border-slate-200 dark:border-charcoal-700 hover:border-slate-300 dark:hover:border-charcoal-600"
+                    )}
+                  >
+                    {/* Top Row: Mini Swatches & Check */}
+                    <div className="flex items-center justify-between w-full">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="w-4 h-4 rounded-full border border-black/10 shadow-xs shrink-0"
+                          style={{ backgroundColor: t.preview.bg }}
+                          title={`Canvas: ${t.preview.bg}`}
+                        />
+                        <span
+                          className="w-3.5 h-3.5 rounded-full border border-black/10 shadow-xs shrink-0"
+                          style={{ backgroundColor: t.preview.card }}
+                          title={`Card: ${t.preview.card}`}
+                        />
+                        <span
+                          className="w-3 h-3 rounded-full border border-black/10 shadow-xs shrink-0"
+                          style={{ backgroundColor: t.preview.accent }}
+                          title={`Accent: ${t.preview.accent}`}
+                        />
+                      </div>
+                      {isSelected && (
+                        <div className="w-4 h-4 rounded-full bg-teal-500 text-white flex items-center justify-center shrink-0">
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </div>
+                      )}
+                    </div>
 
-              <button
-                type="button"
-                onClick={() => setTheme("light")}
-                className={cn(
-                  "p-4 rounded-xl border flex flex-col items-center justify-center gap-2 transition-all cursor-pointer",
-                  !isDark
-                    ? "bg-white border-teal-500 text-teal-600 shadow-md ring-1 ring-teal-500"
-                    : "bg-slate-50 dark:bg-charcoal-900 border-slate-200 dark:border-charcoal-700 text-slate-500 hover:text-slate-900 dark:hover:text-slate-200"
-                )}
-              >
-                <Sun className="w-6 h-6" />
-                <span className="text-xs font-bold">Clean Light</span>
-                <span className="text-[10px] text-slate-400">Daytime High Contrast</span>
-              </button>
+                    {/* Bottom Row: Name & Subtitle */}
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1">
+                        {t.name}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                        {t.subtitle}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-charcoal-850 border border-slate-200 dark:border-charcoal-700 text-[11px] text-slate-500 dark:text-slate-400">
-              Active mode: <span className="font-semibold text-teal-400 capitalize">{theme}</span>. Theme choice is persistently remembered across app launches.
+            <div className="p-3 rounded-lg bg-slate-50 dark:bg-charcoal-850 border border-slate-200 dark:border-charcoal-700 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+              <span>
+                Active theme: <strong className="font-semibold text-teal-600 dark:text-teal-400 capitalize">{themes.find(t => t.id === theme)?.name || theme}</strong>
+              </span>
+              <span className="text-[10px] text-slate-400">Persistent across launches</span>
             </div>
           </div>
         </Card>
