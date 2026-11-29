@@ -241,6 +241,7 @@ export class CatalogueClient {
           title: item.primaryTitle,
           releaseYear: item.releaseYear,
           status: "planned",
+          rating: item.rating ?? 8.0,
           genres: item.genres || [],
           posterUrl: item.posterUrl,
           notes: item.description,

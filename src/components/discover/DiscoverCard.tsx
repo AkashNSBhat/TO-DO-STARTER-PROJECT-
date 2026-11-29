@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Star, Check, Plus, Film, Tv, Globe } from "lucide-react";
+import { Star, Check, Plus, Film, Tv, Globe, Info, X } from "lucide-react";
 import { MediaCatalogItem } from "../../lib/catalog/types";
 import { CatalogueClient } from "../../lib/catalog/client";
 
@@ -28,6 +28,7 @@ export const DiscoverCard: React.FC<DiscoverCardProps> = ({
 }) => {
   const [isInWatchlist, setIsInWatchlist] = useState<boolean>(false);
   const [isAdding, setIsAdding] = useState<boolean>(false);
+  const [showDetails, setShowDetails] = useState<boolean>(false);
 
   useEffect(() => {
     let mounted = true;
@@ -93,77 +94,104 @@ export const DiscoverCard: React.FC<DiscoverCardProps> = ({
           </span>
         </div>
 
-        {/* Top Badges */}
-        <div className="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
-          {/* Media Type Pill */}
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase bg-charcoal-950/80 backdrop-blur-md text-charcoal-200 border border-charcoal-700/60 shadow">
-            {item.mediaType === "movie" ? (
-              <Film className="w-2.5 h-2.5 text-teal-400" />
-            ) : (
-              <Tv className="w-2.5 h-2.5 text-indigo-400" />
-            )}
-            {item.mediaType === "movie" ? "Movie" : `${item.totalSeasons || 1}S`}
-          </span>
-
-          {/* Rating Badge */}
+        {/* Top-Right Overlay: Rating & Small Details Icon Only */}
+        <div className="absolute top-2 right-2 flex items-center gap-1.5 z-20">
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-charcoal-950/85 backdrop-blur-md text-amber-400 border border-amber-500/30 shadow">
             <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
             {item.rating.toFixed(1)}
           </span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowDetails((prev) => !prev);
+            }}
+            className={`w-6 h-6 rounded-full flex items-center justify-center backdrop-blur-md border shadow transition-all cursor-pointer ${
+              showDetails
+                ? "bg-teal-500 text-white border-teal-400"
+                : "bg-charcoal-950/85 hover:bg-teal-500/90 text-charcoal-200 hover:text-white border-charcoal-700/70"
+            }`}
+            title={showDetails ? "Hide details" : "Show details"}
+            aria-label={showDetails ? `Hide details for ${item.primaryTitle}` : `Show details for ${item.primaryTitle}`}
+          >
+            {showDetails ? <X className="w-3.5 h-3.5" /> : <Info className="w-3.5 h-3.5" />}
+          </button>
         </div>
 
-        {/* Bottom Poster Gradient & Language Pill */}
-        <div className="absolute bottom-2 left-2 flex items-center gap-1.5 pointer-events-none">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-charcoal-950/80 backdrop-blur-md text-teal-300 border border-teal-500/20">
-            <Globe className="w-2.5 h-2.5" />
-            {originalLangName}
-          </span>
+        {/* Details Drawer Overlay (Only visible when top-right details icon is toggled) */}
+        <div
+          onClick={(e) => {
+            if (showDetails) {
+              e.stopPropagation();
+            }
+          }}
+          className={`absolute inset-0 z-10 p-3.5 pt-10 flex flex-col justify-between bg-charcoal-950/92 backdrop-blur-md transition-opacity duration-200 ${
+            showDetails ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          }`}
+          aria-hidden={!showDetails}
+        >
+          <div className="space-y-2 overflow-y-auto">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold uppercase bg-charcoal-800 text-charcoal-200 border border-charcoal-700">
+                {item.mediaType === "movie" ? (
+                  <Film className="w-2.5 h-2.5 text-teal-400" />
+                ) : (
+                  <Tv className="w-2.5 h-2.5 text-indigo-400" />
+                )}
+                {item.mediaType === "movie" ? "Movie" : `${item.totalSeasons || 1}S`}
+              </span>
+              <span className="font-mono font-semibold text-charcoal-300">
+                {item.releaseYear}
+              </span>
+            </div>
+
+            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-teal-500/15 text-teal-300 border border-teal-500/25">
+              <Globe className="w-2.5 h-2.5" />
+              {originalLangName}
+            </div>
+
+            {item.originalTitle !== item.primaryTitle && (
+              <p className="text-[11px] text-charcoal-400 italic line-clamp-2">
+                Orig: {item.originalTitle}
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-1 pt-0.5">
+              {item.genres.slice(0, 3).map((genre) => (
+                <span
+                  key={genre}
+                  className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-charcoal-800 text-charcoal-300 border border-charcoal-700/60"
+                >
+                  {genre}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(item);
+            }}
+            className="w-full py-1.5 px-2.5 rounded-lg text-[11px] font-semibold bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/30 transition-colors cursor-pointer"
+          >
+            Full Overview
+          </button>
         </div>
       </div>
 
-      {/* Card Content Details */}
+      {/* Card Title Only & Watchlist Action */}
       <div className="flex flex-col flex-1 p-3.5 gap-2">
-        {/* Title & Release Year */}
-        <div>
-          <div className="flex items-baseline justify-between gap-1">
-            <h3 className="font-semibold text-sm text-charcoal-100 group-hover:text-teal-400 transition-colors line-clamp-1">
-              {item.primaryTitle}
-            </h3>
-            <span className="text-xs text-charcoal-400 shrink-0 font-medium">
-              {item.releaseYear}
-            </span>
-          </div>
-
-          {/* Original / Alternate Title Subtitle if different */}
-          {item.originalTitle !== item.primaryTitle && (
-            <p className="text-[11px] text-charcoal-400 line-clamp-1 italic mt-0.5">
-              Orig: {item.originalTitle}
-            </p>
-          )}
-        </div>
-
-        {/* Genres */}
-        <div className="flex flex-wrap gap-1 mt-auto">
-          {item.genres.slice(0, 2).map((genre) => (
-            <span
-              key={genre}
-              className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-charcoal-800 text-charcoal-300 border border-charcoal-700/50"
-            >
-              {genre}
-            </span>
-          ))}
-          {item.genres.length > 2 && (
-            <span className="text-[10px] text-charcoal-500 self-center">
-              +{item.genres.length - 2}
-            </span>
-          )}
-        </div>
+        <h3 className="font-semibold text-sm text-charcoal-100 group-hover:text-teal-400 transition-colors line-clamp-1">
+          {item.primaryTitle}
+        </h3>
 
         {/* Action Button: Add to Watchlist */}
         <button
           onClick={handleQuickAdd}
           disabled={isInWatchlist || isAdding}
-          className={`w-full mt-2 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all ${
+          className={`w-full mt-auto inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all ${
             isInWatchlist
               ? "bg-teal-500/10 text-teal-300 border border-teal-500/30 cursor-default"
               : "bg-charcoal-800 hover:bg-teal-500 hover:text-charcoal-950 text-charcoal-200 border border-charcoal-700"

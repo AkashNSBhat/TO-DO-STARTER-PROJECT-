@@ -6,16 +6,14 @@ import {
   LayoutGrid,
   List,
   Star,
-  Calendar,
   Clapperboard,
   CheckCircle2,
-  Clock,
-  PlayCircle,
   Edit2,
   Trash2,
   AlertTriangle,
   Image as ImageIcon,
   X,
+  Info,
 } from "lucide-react";
 import { useMovies } from "../hooks";
 import {
@@ -30,7 +28,16 @@ import { Badge } from "../components/common/Badge";
 import { Card } from "../components/common/Card";
 import { Input } from "../components/common/Input";
 import { Modal } from "../components/common/Modal";
+import { CatalogueDatabase } from "../lib/catalog/database";
 import { cn } from "../lib/utils";
+
+function getTodayLocalISO(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 export const MoviesPage: React.FC = () => {
   const {
@@ -57,6 +64,37 @@ export const MoviesPage: React.FC = () => {
   const [movieToEdit, setMovieToEdit] = useState<MovieDetail | null>(null);
   const [movieToDelete, setMovieToDelete] = useState<MovieDetail | null>(null);
   const [selectedMovie, setSelectedMovie] = useState<MovieDetail | null>(null);
+  const [rateModalMovie, setRateModalMovie] = useState<MovieDetail | null>(null);
+  const [selfRating, setSelfRating] = useState<number>(8.0);
+  const [selfRatingInput, setSelfRatingInput] = useState<string>("8.0");
+  const [hoverStar, setHoverStar] = useState<number | null>(null);
+  const [isCompletionPrompt, setIsCompletionPrompt] = useState(false);
+
+  // Resolve default ratings from Discover catalogue for any movie lacking an explicit rating
+  const defaultRatingMap = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const m of movies) {
+      if (m.rating !== undefined && m.rating !== null) {
+        map.set(m.id, m.rating);
+        continue;
+      }
+      const res = CatalogueDatabase.query(
+        { mediaType: "movie", searchQuery: m.title },
+        { page: 1, pageSize: 5 }
+      );
+      const exact = res.items.find(
+        (item) =>
+          item.primaryTitle.trim().toLowerCase() === m.title.trim().toLowerCase() &&
+          (!m.releaseYear || item.releaseYear === m.releaseYear)
+      );
+      map.set(m.id, exact?.rating ?? 8.0);
+    }
+    return map;
+  }, [movies]);
+
+  const getDisplayRating = (movie: MovieDetail): number => {
+    return movie.rating ?? defaultRatingMap.get(movie.id) ?? 8.0;
+  };
 
   // Form State
   const [title, setTitle] = useState("");
@@ -95,24 +133,13 @@ export const MoviesPage: React.FC = () => {
     }
   };
 
-  const statusIcon = (s: MovieStatus) => {
-    switch (s) {
-      case "completed":
-        return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />;
-      case "watching":
-        return <PlayCircle className="w-3.5 h-3.5 text-teal-400" />;
-      case "planned":
-        return <Clock className="w-3.5 h-3.5 text-amber-400" />;
-    }
-  };
-
   const handleOpenCreateModal = () => {
     setMovieToEdit(null);
     setTitle("");
-    setReleaseYear("2024");
+    setReleaseYear(String(new Date().getFullYear()));
     setStatus("planned");
     setRating("8.0");
-    setDateWatched("2026-11-16");
+    setDateWatched(getTodayLocalISO());
     setGenres(["Sci-Fi"]);
     setNewNotes("");
     setPosterUrl("");
@@ -125,8 +152,8 @@ export const MoviesPage: React.FC = () => {
     setTitle(movie.title);
     setReleaseYear(movie.releaseYear ? String(movie.releaseYear) : "");
     setStatus(movie.status);
-    setRating(movie.rating !== undefined ? String(movie.rating) : "8.0");
-    setDateWatched(movie.dateWatched || "2026-11-16");
+    setRating(String(getDisplayRating(movie)));
+    setDateWatched(movie.dateWatched || getTodayLocalISO());
     setGenres([...movie.genres]);
     setNewNotes(movie.notes || "");
     setPosterUrl(movie.posterUrl || "");
@@ -143,10 +170,11 @@ export const MoviesPage: React.FC = () => {
     }
 
     const yearNum = releaseYear.trim() ? parseInt(releaseYear, 10) : undefined;
-    const ratingNum = rating ? parseFloat(rating) : undefined;
+    const ratingNum = rating ? parseFloat(rating) : 8.0;
     const dateVal = status === "completed" ? dateWatched : undefined;
 
     if (movieToEdit) {
+      const wasCompleted = movieToEdit.status === "completed";
       const updatePayload: UpdateMovieInput = {
         id: movieToEdit.id,
         title: title.trim(),
@@ -159,6 +187,20 @@ export const MoviesPage: React.FC = () => {
         posterUrl: posterUrl.trim() || undefined,
       };
       await updateMovie(updatePayload);
+      setIsModalOpen(false);
+
+      // Prompt user to rate themselves right after marking a movie completed
+      if (!wasCompleted && status === "completed") {
+        setRateModalMovie({
+          ...movieToEdit,
+          ...updatePayload,
+          genres,
+        });
+        setSelfRatingBoth(ratingNum);
+        setHoverStar(null);
+        setIsCompletionPrompt(true);
+      }
+      return;
     } else {
       const createPayload: CreateMovieInput = {
         title: title.trim(),
@@ -175,6 +217,76 @@ export const MoviesPage: React.FC = () => {
     }
 
     setIsModalOpen(false);
+  };
+
+  const setSelfRatingBoth = (val: number) => {
+    const clamped = Math.min(10, Math.max(0, Math.round(val * 10) / 10));
+    setSelfRating(clamped);
+    setSelfRatingInput(clamped.toFixed(1));
+  };
+
+  const handleMarkCompleted = async (movie: MovieDetail) => {
+    const defaultScore = getDisplayRating(movie);
+    const watchedDate = movie.dateWatched || getTodayLocalISO();
+    const updatePayload: UpdateMovieInput = {
+      id: movie.id,
+      title: movie.title,
+      releaseYear: movie.releaseYear,
+      status: "completed",
+      rating: defaultScore,
+      dateWatched: watchedDate,
+      genres: movie.genres,
+      notes: movie.notes,
+      posterUrl: movie.posterUrl,
+      posterColor: movie.posterColor,
+    };
+    await updateMovie(updatePayload);
+    const updatedMovie: MovieDetail = {
+      ...movie,
+      status: "completed",
+      rating: defaultScore,
+      dateWatched: watchedDate,
+    };
+    setSelectedMovie(updatedMovie);
+    setRateModalMovie(updatedMovie);
+    setSelfRatingBoth(defaultScore);
+    setHoverStar(null);
+    setIsCompletionPrompt(true);
+  };
+
+  const handleOpenRateMyself = (movie: MovieDetail) => {
+    setRateModalMovie(movie);
+    setSelfRatingBoth(getDisplayRating(movie));
+    setHoverStar(null);
+    setIsCompletionPrompt(false);
+  };
+
+  const handleSaveSelfRating = async () => {
+    if (!rateModalMovie) return;
+    const parsed = parseFloat(selfRatingInput);
+    const finalRating = Number.isFinite(parsed)
+      ? Math.min(10, Math.max(0, Math.round(parsed * 10) / 10))
+      : selfRating;
+    const watchedDate = rateModalMovie.dateWatched || getTodayLocalISO();
+    await updateMovie({
+      id: rateModalMovie.id,
+      title: rateModalMovie.title,
+      releaseYear: rateModalMovie.releaseYear,
+      status: rateModalMovie.status,
+      rating: finalRating,
+      dateWatched: rateModalMovie.status === "completed" ? watchedDate : rateModalMovie.dateWatched,
+      genres: rateModalMovie.genres,
+      notes: rateModalMovie.notes,
+      posterUrl: rateModalMovie.posterUrl,
+      posterColor: rateModalMovie.posterColor,
+    });
+    if (selectedMovie?.id === rateModalMovie.id) {
+      setSelectedMovie({
+        ...selectedMovie,
+        rating: finalRating,
+      });
+    }
+    setRateModalMovie(null);
   };
 
   const handleConfirmDelete = async () => {
@@ -436,88 +548,39 @@ export const MoviesPage: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Rating Badge Overlay */}
-                  {movie.rating !== undefined && (
-                    <div className="absolute top-2.5 right-2.5 flex items-center gap-1 px-2 py-0.5 rounded-md bg-charcoal-950/80 backdrop-blur-md border border-white/10 text-amber-400 text-xs font-bold shadow-md">
+                  {/* Top-Right Overlay: Default / Personal Rating & Small Details Icon */}
+                  <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                    <div
+                      className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-charcoal-950/80 backdrop-blur-md border border-white/10 text-amber-400 text-xs font-bold shadow-md"
+                      title={
+                        movie.rating !== undefined
+                          ? `Rating: ${getDisplayRating(movie).toFixed(1)}`
+                          : `Default Rating: ${getDisplayRating(movie).toFixed(1)}`
+                      }
+                    >
                       <Star className="w-3 h-3 fill-amber-400" />
-                      <span>{movie.rating.toFixed(1)}</span>
+                      <span>{getDisplayRating(movie).toFixed(1)}</span>
                     </div>
-                  )}
-
-                  {/* Status Indicator */}
-                  <div className="absolute top-2.5 left-2.5 flex items-center gap-1 px-2 py-0.5 rounded-md bg-charcoal-950/80 backdrop-blur-md border border-white/10 text-[10px] font-medium">
-                    {statusIcon(movie.status)}
-                    <span className="capitalize text-slate-300">
-                      {movie.status}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedMovie(movie);
+                      }}
+                      className="w-6 h-6 rounded-full bg-charcoal-950/80 hover:bg-teal-500/90 text-slate-200 hover:text-white backdrop-blur-md border border-white/15 flex items-center justify-center shadow-md transition-all cursor-pointer"
+                      title="Show movie details"
+                      aria-label={`Show details for ${movie.title}`}
+                    >
+                      <Info className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
 
-                {/* Card Content */}
-                <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-teal-500 transition-colors">
-                        {movie.title}
-                      </h3>
-                      {movie.releaseYear && (
-                        <span className="text-[11px] font-mono text-slate-400 shrink-0">
-                          {movie.releaseYear}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Genres */}
-                    <div className="flex flex-wrap gap-1 mt-1.5">
-                      {movie.genres.map((g) => (
-                        <span
-                          key={g}
-                          className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-charcoal-700 text-slate-600 dark:text-slate-300 border border-slate-200/50 dark:border-charcoal-600/50"
-                        >
-                          {g}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Notes or Completion Date Footer */}
-                  <div className="pt-2 border-t border-slate-100 dark:border-charcoal-700/60 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                    {movie.dateWatched ? (
-                      <span className="flex items-center gap-1 font-mono text-[10px] text-emerald-400">
-                        <Calendar className="w-3 h-3" />
-                        {movie.dateWatched}
-                      </span>
-                    ) : (
-                      <span className="italic text-[10px] text-slate-400 line-clamp-1">
-                        {movie.notes || "No notes"}
-                      </span>
-                    )}
-
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleOpenEditModal(movie);
-                        }}
-                        className="p-1 rounded text-slate-400 hover:text-teal-400"
-                        title="Edit Movie"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setMovieToDelete(movie);
-                        }}
-                        className="p-1 rounded text-slate-400 hover:text-rose-400"
-                        title="Delete Movie"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
+                {/* Card Title Only (Clean Minimal Front) */}
+                <div className="px-3.5 py-3 flex items-center">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-teal-500 transition-colors">
+                    {movie.title}
+                  </h3>
                 </div>
               </div>
             );
@@ -573,14 +636,10 @@ export const MoviesPage: React.FC = () => {
                       </div>
                     </td>
                     <td className="py-3 px-3 text-center font-bold text-amber-400">
-                      {movie.rating ? (
-                        <div className="flex items-center justify-center gap-1">
-                          <Star className="w-3 h-3 fill-amber-400" />
-                          <span>{movie.rating.toFixed(1)}</span>
-                        </div>
-                      ) : (
-                        "—"
-                      )}
+                      <div className="flex items-center justify-center gap-1">
+                        <Star className="w-3 h-3 fill-amber-400" />
+                        <span>{getDisplayRating(movie).toFixed(1)}</span>
+                      </div>
                     </td>
                     <td className="py-3 px-4 font-mono text-slate-400 text-[11px]">
                       {movie.dateWatched || "—"}
@@ -854,7 +913,26 @@ export const MoviesPage: React.FC = () => {
                 Delete
               </Button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap justify-end">
+                {selectedMovie.status !== "completed" ? (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleMarkCompleted(selectedMovie)}
+                    icon={<CheckCircle2 className="w-3.5 h-3.5" />}
+                  >
+                    Mark Completed
+                  </Button>
+                ) : (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleOpenRateMyself(selectedMovie)}
+                    icon={<Star className="w-3.5 h-3.5 fill-amber-300" />}
+                  >
+                    Rate Myself
+                  </Button>
+                )}
                 <Button
                   variant="secondary"
                   size="sm"
@@ -886,12 +964,21 @@ export const MoviesPage: React.FC = () => {
                   </span>
                 )}
               </div>
-              {selectedMovie.rating !== undefined && (
+              <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1 font-bold text-amber-400 text-sm">
                   <Star className="w-4 h-4 fill-amber-400" />
-                  <span>{selectedMovie.rating.toFixed(1)} / 10</span>
+                  <span>{getDisplayRating(selectedMovie).toFixed(1)} / 10</span>
                 </div>
-              )}
+                {selectedMovie.status === "completed" && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenRateMyself(selectedMovie)}
+                    className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 transition-colors cursor-pointer"
+                  >
+                    Rate Myself
+                  </button>
+                )}
+              </div>
             </div>
 
             <div>
@@ -959,6 +1046,117 @@ export const MoviesPage: React.FC = () => {
                 </span>{" "}
                 from your database?
               </p>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Completion Celebration & Rate Myself Modal */}
+      {rateModalMovie && (
+        <Modal
+          isOpen={true}
+          onClose={() => setRateModalMovie(null)}
+          title={isCompletionPrompt ? "🎉 Movie Completed!" : "⭐ Rate Myself"}
+          description={`"${rateModalMovie.title}" — Keep the default rating or set your own personal score.`}
+          size="sm"
+          footer={
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setRateModalMovie(null)}
+              >
+                Keep Default
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleSaveSelfRating}
+                icon={<Star className="w-3.5 h-3.5 fill-amber-400 text-amber-300" />}
+              >
+                Save My Rating
+              </Button>
+            </div>
+          }
+        >
+          <div className="space-y-4">
+            {/* Editable Score Readout */}
+            <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-charcoal-850 border border-slate-200 dark:border-charcoal-700">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                Your Personal Rating
+              </span>
+              <div className="flex items-center gap-1.5 font-mono text-lg font-bold text-amber-400">
+                <Star className="w-5 h-5 fill-amber-400 shrink-0" />
+                <input
+                  type="number"
+                  min="0"
+                  max="10"
+                  step="0.1"
+                  value={selfRatingInput}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setSelfRatingInput(raw);
+                    const num = parseFloat(raw);
+                    if (Number.isFinite(num)) {
+                      setSelfRating(Math.min(10, Math.max(0, Math.round(num * 10) / 10)));
+                    }
+                  }}
+                  onBlur={() => setSelfRatingBoth(selfRating)}
+                  className="w-16 text-right bg-white dark:bg-charcoal-900 border border-slate-300 dark:border-charcoal-600 rounded-lg px-2 py-0.5 text-base font-bold text-amber-500 dark:text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                  aria-label="Enter rating out of 10"
+                />
+                <span className="text-sm text-slate-400">/ 10</span>
+              </div>
+            </div>
+
+            {/* Interactive 1–10 Star Bar */}
+            <div
+              className="flex items-center justify-between gap-1 px-1"
+              onMouseLeave={() => setHoverStar(null)}
+            >
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((starVal) => {
+                const activeLimit = hoverStar ?? selfRating;
+                const isFilled = starVal <= Math.round(activeLimit);
+                return (
+                  <button
+                    key={starVal}
+                    type="button"
+                    onMouseEnter={() => setHoverStar(starVal)}
+                    onClick={() => setSelfRatingBoth(starVal)}
+                    className="p-1 rounded-md transition-transform hover:scale-125 cursor-pointer"
+                    title={`Rate ${starVal} / 10`}
+                    aria-label={`Rate ${starVal} out of 10`}
+                  >
+                    <Star
+                      className={cn(
+                        "w-5 h-5 transition-colors",
+                        isFilled
+                          ? "fill-amber-400 text-amber-400"
+                          : "text-slate-300 dark:text-charcoal-600"
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Fine-Grained 0.0 – 10.0 Slider (0.1 steps) */}
+            <div className="space-y-1">
+              <input
+                type="range"
+                min="0"
+                max="10"
+                step="0.1"
+                value={selfRating}
+                onChange={(e) => setSelfRatingBoth(parseFloat(e.target.value))}
+                className="w-full accent-teal-500 cursor-pointer"
+                aria-label="Personal movie rating slider out of 10"
+              />
+              <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                <span>0.0</span>
+                <span>5.0</span>
+                <span>10.0</span>
+              </div>
             </div>
           </div>
         </Modal>
