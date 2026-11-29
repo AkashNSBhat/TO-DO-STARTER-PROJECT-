@@ -1,14 +1,16 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Search, Bell, Moon, Sun, Settings, Menu, Smartphone, X, Palette } from "lucide-react";
+import { Search, Bell, Settings, Menu, Smartphone, X } from "lucide-react";
 import { NavTab } from "./Sidebar";
 import { Theme } from "../../hooks/useTheme";
 import { useSettings } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
+import { ThemeRoulette } from "./ThemeRoulette";
 
 interface HeaderProps {
   currentTab: NavTab;
   theme: Theme;
   onToggleTheme: () => void;
+  onSelectTheme?: (theme: Theme) => void;
   onOpenSettings: () => void;
   onToggleMobileMenu?: () => void;
   onOpenApkModal?: () => void;
@@ -31,6 +33,7 @@ export const Header: React.FC<HeaderProps> = ({
   currentTab,
   theme,
   onToggleTheme,
+  onSelectTheme,
   onOpenSettings,
   onToggleMobileMenu,
   onOpenApkModal,
@@ -61,7 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   return (
-    <header className="h-16 bg-white dark:bg-[#131518] border-b border-slate-200/80 dark:border-[#22252c] px-4 sm:px-6 flex items-center justify-between z-10 shrink-0 transition-colors">
+    <header className="h-16 bg-white dark:bg-[#131518] border-b border-slate-200/80 dark:border-[#22252c] px-4 sm:px-6 flex items-center justify-between z-30 shrink-0 transition-colors">
       {/* Left: Hamburger Menu (Mobile) & Greeting */}
       <div className="flex items-center gap-2.5 sm:gap-3">
         {/* Mobile Menu Toggle Button */}
@@ -172,21 +175,12 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-500" />
         </button>
 
-        {/* Theme Quick Switcher */}
-        <button
-          onClick={onToggleTheme}
-          className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1f2228] transition-colors cursor-pointer"
-          title={`Theme: ${theme.toUpperCase()} (Click to cycle themes)`}
-          aria-label={`Current theme is ${theme}. Click to switch theme.`}
-        >
-          {theme === "light" ? (
-            <Sun className="w-4 h-4 text-amber-500" />
-          ) : theme === "dark" ? (
-            <Moon className="w-4 h-4 text-blue-400" />
-          ) : (
-            <Palette className="w-4 h-4 text-teal-400" />
-          )}
-        </button>
+        {/* GTA V Style Radial Theme Roulette on Hover */}
+        <ThemeRoulette
+          theme={theme}
+          onToggleTheme={onToggleTheme}
+          onSelectTheme={onSelectTheme}
+        />
 
         {/* Settings Button */}
         <button

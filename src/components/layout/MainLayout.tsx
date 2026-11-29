@@ -24,7 +24,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isApkModalOpen, setIsApkModalOpen] = useState(false);
   const { status: dbStatus } = useDatabase();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, setTheme } = useTheme();
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#f6f8fc] dark:bg-charcoal-900 text-slate-900 dark:text-[#e8eaed] transition-colors duration-150 relative">
@@ -66,6 +66,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           currentTab={currentTab}
           theme={theme}
           onToggleTheme={toggleTheme}
+          onSelectTheme={setTheme}
           onOpenSettings={() => {
             onSelectTab("settings");
             setIsMobileMenuOpen(false);
