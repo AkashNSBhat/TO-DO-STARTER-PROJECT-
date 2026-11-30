@@ -134,12 +134,7 @@ export const MetricCards: React.FC<MetricCardsProps> = ({
               )}
             />
 
-            <div
-              className={cn(
-                "relative z-10 space-y-3 transition-all duration-300 ease-out",
-                isHovered ? "blur-none opacity-100" : "blur-[5px] opacity-65"
-              )}
-            >
+            <div className="relative z-10 space-y-3">
               {/* Top Header Strip: Title, Badge / Hover Pill & Icon */}
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -201,12 +196,7 @@ export const MetricCards: React.FC<MetricCardsProps> = ({
             </div>
 
             {/* Bottom Animated Progress Line on Hover */}
-            <div
-              className={cn(
-                "relative z-10 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/80 transition-all duration-300 ease-out",
-                isHovered ? "blur-none opacity-100" : "blur-[5px] opacity-65"
-              )}
-            >
+            <div className="relative z-10 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/80">
               <div className="w-full bg-slate-100 dark:bg-charcoal-700 rounded-full h-1.5 overflow-hidden">
                 <div
                   className={cn(

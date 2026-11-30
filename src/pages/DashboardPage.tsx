@@ -20,17 +20,6 @@ export interface DashboardPageProps {
   onNavigateToSeries?: () => void;
 }
 
-/**
- * Wraps a dashboard widget with a frosted blur at rest that clears smoothly on hover or focus.
- */
-const BlurRevealCard: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="group/blur relative rounded-2xl transition-all duration-300">
-    <div className="transition-all duration-300 ease-out blur-[6px] opacity-70 group-hover/blur:blur-none group-hover/blur:opacity-100 group-focus-within/blur:blur-none group-focus-within/blur:opacity-100">
-      {children}
-    </div>
-  </div>
-);
-
 export const DashboardPage: React.FC<DashboardPageProps> = ({
   initialData,
   onNavigateToTasks,
@@ -90,14 +79,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">
       {/* 1. Greeting & Streak Hero Banner with Dual Year/Month Progress Bars */}
-      <BlurRevealCard>
-        <GreetingCard
-          greeting={data.greeting}
-          streakCount={data.streakCount}
-          yearProgressPct={data.yearProgressPct}
-          monthProgressPct={data.monthProgressPct}
-        />
-      </BlurRevealCard>
+      <GreetingCard
+        greeting={data.greeting}
+        streakCount={data.streakCount}
+        yearProgressPct={data.yearProgressPct}
+        monthProgressPct={data.monthProgressPct}
+      />
 
       {/* 2. Four Key Summary Metric Cards */}
       <MetricCards
@@ -112,29 +99,21 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column (span 7 or 8): Daily Checklist & Activity Spline */}
         <div className="lg:col-span-7 xl:col-span-8 space-y-6">
-          <BlurRevealCard>
-            <DailyChecklist
-              items={data.dailyChecklist}
-              onToggle={toggleChecklistItem}
-              onViewAll={onNavigateToTasks}
-            />
-          </BlurRevealCard>
-          <BlurRevealCard>
-            <ActivitySplineChart data={data.activitySpline} />
-          </BlurRevealCard>
+          <DailyChecklist
+            items={data.dailyChecklist}
+            onToggle={toggleChecklistItem}
+            onViewAll={onNavigateToTasks}
+          />
+          <ActivitySplineChart data={data.activitySpline} />
         </div>
 
         {/* Right Column (span 5 or 4): Today's Goals & Schedule Time Slots */}
         <div className="lg:col-span-5 xl:col-span-4 space-y-6">
-          <BlurRevealCard>
-            <TodayGoalsCard
-              goals={data.todayGoals}
-              completedCount={data.metrics.completedTasksToday}
-            />
-          </BlurRevealCard>
-          <BlurRevealCard>
-            <ScheduleTimeline slots={data.scheduleSlots} />
-          </BlurRevealCard>
+          <TodayGoalsCard
+            goals={data.todayGoals}
+            completedCount={data.metrics.completedTasksToday}
+          />
+          <ScheduleTimeline slots={data.scheduleSlots} />
         </div>
       </div>
     </div>
