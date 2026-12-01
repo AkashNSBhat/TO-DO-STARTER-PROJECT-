@@ -16,6 +16,7 @@ import {
   TaskFilterTabs,
   TaskList,
   TaskCard,
+  TaskCategoryBar,
   TaskDeckView,
   TaskSkeleton,
   TaskEmptyState,
@@ -198,22 +199,8 @@ export const TasksPage: React.FC<TasksPageProps> = ({
           </button>
         </div>
 
-        {/* Right Action Tools: Filter, Sort, New Task (Royal Blue Button) */}
+        {/* Right Action Tools: Sort & New Task */}
         <div className="flex items-center gap-2.5">
-          {/* Category Filter */}
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="text-xs py-2 px-3 rounded-xl bg-white dark:bg-[#1f2228] border border-slate-200 dark:border-[#2c3038] text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer shadow-xs"
-          >
-            <option value="all">All Categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-
           {/* Sort Selector */}
           <select
             value={sortBy}
@@ -249,6 +236,13 @@ export const TasksPage: React.FC<TasksPageProps> = ({
 
       {/* Quick Add Inline Bar */}
       <TaskQuickAdd onQuickAdd={quickAddTask} />
+
+      {/* Animated Icon-Only Category Selector */}
+      <TaskCategoryBar
+        categories={categories}
+        selectedCategoryId={categoryFilter}
+        onSelectCategory={setCategoryFilter}
+      />
 
       {/* Search Bar & Smart Filter Tabs */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

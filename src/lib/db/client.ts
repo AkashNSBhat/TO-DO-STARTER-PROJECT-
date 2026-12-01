@@ -381,9 +381,12 @@ export class DatabaseClient {
   static async getTaskCategories(): Promise<CategoryDetail[]> {
     if (!this.isTauri()) {
       return [
+        { id: "cat-ent", name: "Entertainment", color: "#ec4899", icon: "film" },
+        { id: "cat-edu", name: "Educational", color: "#3b82f6", icon: "graduation-cap" },
+        { id: "cat-self", name: "Self Help", color: "#10b981", icon: "sparkles" },
         { id: "cat-work", name: "Deep Work", color: "#14b8a6", icon: "briefcase" },
-        { id: "cat-eng", name: "Engineering", color: "#3b82f6", icon: "code" },
-        { id: "cat-fit", name: "Health & Fitness", color: "#10b981", icon: "activity" },
+        { id: "cat-eng", name: "Engineering", color: "#6366f1", icon: "code" },
+        { id: "cat-fit", name: "Health & Fitness", color: "#22c55e", icon: "activity" },
         { id: "cat-pers", name: "Personal", color: "#f59e0b", icon: "user" },
       ];
     }
