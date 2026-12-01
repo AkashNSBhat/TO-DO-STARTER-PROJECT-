@@ -1,5 +1,6 @@
 export * from "./CircularCheckbox";
 export * from "./TaskCard";
+export * from "./TaskDeckView";
 export * from "./TaskList";
 export * from "./TaskFilterTabs";
 export * from "./TaskEmptyState";

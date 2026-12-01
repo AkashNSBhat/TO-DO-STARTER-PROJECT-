@@ -6,6 +6,7 @@ import {
   Search,
   LayoutGrid,
   List,
+  Layers,
 } from "lucide-react";
 import { useTasks } from "../hooks";
 import { TaskDetail, TaskFilter, CreateTaskInput, UpdateTaskInput } from "../lib/db/types";
@@ -15,6 +16,7 @@ import {
   TaskFilterTabs,
   TaskList,
   TaskCard,
+  TaskDeckView,
   TaskSkeleton,
   TaskEmptyState,
   TaskModal,
@@ -59,8 +61,8 @@ export const TasksPage: React.FC<TasksPageProps> = ({
     updateGoal,
   } = useTasks(initialFilter);
 
-  // View mode switcher: "board" (Kanban) or "list" (Linear/List)
-  const [viewMode, setViewMode] = useState<"board" | "list">("board");
+  // View mode switcher: "deck" (Playing-Card Hand), "board" (Kanban), or "list" (Linear/List)
+  const [viewMode, setViewMode] = useState<"deck" | "board" | "list">("deck");
 
   // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -145,8 +147,24 @@ export const TasksPage: React.FC<TasksPageProps> = ({
       {/* 1. TOP BAR: View Switcher (Board/List) & Action Buttons   */}
       {/* ========================================================= */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-[#282c35] pb-4">
-        {/* View Switcher Tabs (Figma style) */}
+        {/* View Switcher Tabs */}
         <div className="flex items-center gap-6">
+          <button
+            onClick={() => setViewMode("deck")}
+            className={cn(
+              "flex items-center gap-2 pb-2 text-sm font-semibold transition-all relative cursor-pointer",
+              viewMode === "deck"
+                ? "text-blue-600 dark:text-blue-400"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+            )}
+          >
+            <Layers className="w-4 h-4" />
+            <span>Card view</span>
+            {viewMode === "deck" && (
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500 rounded-full" />
+            )}
+          </button>
+
           <button
             onClick={() => setViewMode("board")}
             className={cn(
@@ -257,6 +275,13 @@ export const TasksPage: React.FC<TasksPageProps> = ({
       {/* ========================================================= */}
       {displayTasks.length === 0 ? (
         <TaskEmptyState filter={filter} onCreateTask={handleOpenCreateModal} />
+      ) : viewMode === "deck" ? (
+        <TaskDeckView
+          tasks={displayTasks}
+          onToggle={toggleTask}
+          onEdit={handleOpenEditModal}
+          onDelete={handleOpenDeleteDialog}
+        />
       ) : viewMode === "board" ? (
         /* KANBAN BOARD VIEW (Exact Figma Design System) */
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
