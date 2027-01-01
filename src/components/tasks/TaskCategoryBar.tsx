@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Briefcase,
   Code2,
@@ -9,6 +9,7 @@ import {
   Sparkles,
   Layers,
   Tag,
+  ChevronRight,
 } from "lucide-react";
 import { CategoryDetail } from "../../lib/db/types";
 import { cn } from "../../lib/utils";
@@ -45,86 +46,113 @@ function resolveCategoryIcon(category: CategoryDetail) {
 }
 
 /**
- * Clickable animated category selector: displays only category icons at rest
- * and smoothly expands to reveal the category name when selected.
+ * Compact single-pill category selector with a '>' toggle on the right
+ * that expands to reveal icon-only category buttons.
  */
 export const TaskCategoryBar: React.FC<TaskCategoryBarProps> = ({
   categories,
   selectedCategoryId,
   onSelectCategory,
 }) => {
-  const isAllSelected = selectedCategoryId === "all";
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const selectedCat = categories.find((c) => c.id === selectedCategoryId) || null;
+  const ActiveIcon = selectedCat ? resolveCategoryIcon(selectedCat) : Layers;
+
+  const handleSelect = (id: string) => {
+    onSelectCategory(id);
+    setIsExpanded(false);
+  };
 
   return (
     <div
-      className="flex items-center gap-2 flex-wrap"
+      className="inline-flex items-center p-1 rounded-full bg-slate-100/90 dark:bg-[#1a1d24] border border-slate-200/80 dark:border-[#2a2e38] shadow-xs max-w-full overflow-x-auto"
       role="group"
       aria-label="Filter tasks by category"
     >
-      {/* All Categories Pill */}
+      {/* Main Active Category Pill */}
       <button
         type="button"
-        onClick={() => onSelectCategory("all")}
-        title="All Categories"
-        aria-label="All Categories"
-        aria-pressed={isAllSelected}
+        onClick={() => setIsExpanded((prev) => !prev)}
+        style={
+          selectedCat
+            ? {
+                backgroundColor: `${selectedCat.color}20`,
+                borderColor: `${selectedCat.color}88`,
+                color: selectedCat.color,
+              }
+            : undefined
+        }
         className={cn(
-          "h-9 rounded-full flex items-center justify-center border transition-all duration-300 ease-out cursor-pointer overflow-hidden active:scale-95",
-          isAllSelected
-            ? "px-3.5 gap-2 bg-blue-500/15 border-blue-500/50 text-blue-600 dark:text-blue-400 shadow-sm"
-            : "w-9 bg-white dark:bg-[#1f2228] border-slate-200 dark:border-[#2c3038] text-slate-500 dark:text-slate-400 hover:scale-110 hover:border-blue-500/40 hover:text-blue-500"
+          "h-8 px-3.5 rounded-full inline-flex items-center gap-2 border text-xs font-bold transition-all duration-200 cursor-pointer shrink-0",
+          !selectedCat &&
+            "bg-blue-500/15 border-blue-500/50 text-blue-600 dark:text-blue-400 shadow-xs"
         )}
+        aria-expanded={isExpanded}
       >
-        <Layers className="w-4 h-4 shrink-0" />
-        {isAllSelected && (
-          <span className="text-xs font-bold whitespace-nowrap animate-in fade-in slide-in-from-left-1 duration-200">
-            All
-          </span>
-        )}
+        <ActiveIcon className="w-3.5 h-3.5 shrink-0" />
+        <span className="whitespace-nowrap">{selectedCat ? selectedCat.name : "All"}</span>
       </button>
 
-      {/* Individual Category Logo Buttons (Name hidden until clicked) */}
-      {categories.map((cat) => {
-        const IconComp = resolveCategoryIcon(cat);
-        const isSelected = selectedCategoryId === cat.id;
-
-        return (
+      {/* Expandable Icon-Only Category Buttons */}
+      <div
+        className={cn(
+          "flex items-center gap-1.5 transition-all duration-300 ease-out overflow-hidden",
+          isExpanded
+            ? "max-w-[520px] opacity-100 ml-1.5"
+            : "max-w-0 opacity-0 pointer-events-none"
+        )}
+        aria-hidden={!isExpanded}
+      >
+        {selectedCat && (
           <button
-            key={cat.id}
             type="button"
-            onClick={() => onSelectCategory(isSelected ? "all" : cat.id)}
-            title={cat.name}
-            aria-label={cat.name}
-            aria-pressed={isSelected}
-            style={
-              isSelected
-                ? {
-                    backgroundColor: `${cat.color}20`,
-                    borderColor: `${cat.color}88`,
-                    color: cat.color,
-                    boxShadow: `0 0 12px ${cat.color}28`,
-                  }
-                : undefined
-            }
-            className={cn(
-              "h-9 rounded-full flex items-center justify-center border transition-all duration-300 ease-out cursor-pointer overflow-hidden active:scale-95",
-              isSelected
-                ? "px-3.5 gap-2 shadow-sm scale-[1.03]"
-                : "w-9 bg-white dark:bg-[#1f2228] border-slate-200 dark:border-[#2c3038] text-slate-500 dark:text-slate-400 hover:scale-110 hover:border-slate-300 dark:hover:border-slate-600"
-            )}
+            onClick={() => handleSelect("all")}
+            title="All Categories"
+            aria-label="All Categories"
+            className="w-8 h-8 rounded-full flex items-center justify-center bg-white dark:bg-[#1f2228] border border-slate-200 dark:border-[#2c3038] text-blue-500 hover:scale-110 transition-transform cursor-pointer shrink-0"
           >
-            <IconComp
-              className={cn("w-4 h-4 shrink-0 transition-transform duration-200", isSelected && "scale-110")}
-              style={!isSelected ? { color: cat.color } : undefined}
-            />
-            {isSelected && (
-              <span className="text-xs font-bold whitespace-nowrap animate-in fade-in slide-in-from-left-1 duration-200">
-                {cat.name}
-              </span>
-            )}
+            <Layers className="w-3.5 h-3.5" />
           </button>
-        );
-      })}
+        )}
+
+        {categories
+          .filter((cat) => cat.id !== selectedCategoryId)
+          .map((cat) => {
+            const IconComp = resolveCategoryIcon(cat);
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => handleSelect(cat.id)}
+                title={cat.name}
+                aria-label={cat.name}
+                className="w-8 h-8 rounded-full flex items-center justify-center bg-white dark:bg-[#1f2228] border border-slate-200 dark:border-[#2c3038] hover:scale-110 hover:border-slate-300 dark:hover:border-slate-600 transition-transform cursor-pointer shrink-0"
+              >
+                <IconComp
+                  className="w-3.5 h-3.5"
+                  style={{ color: cat.color }}
+                />
+              </button>
+            );
+          })}
+      </div>
+
+      {/* Small '>' Toggle Button at the Right */}
+      <button
+        type="button"
+        onClick={() => setIsExpanded((prev) => !prev)}
+        className="ml-1 w-7 h-7 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-[#252932] transition-all duration-200 cursor-pointer shrink-0"
+        title={isExpanded ? "Collapse categories" : "Choose category"}
+        aria-label={isExpanded ? "Collapse categories" : "Expand categories"}
+      >
+        <ChevronRight
+          className={cn(
+            "w-3.5 h-3.5 transition-transform duration-200",
+            isExpanded && "rotate-180"
+          )}
+        />
+      </button>
     </div>
   );
 };
