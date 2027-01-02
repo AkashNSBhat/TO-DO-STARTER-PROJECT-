@@ -16,17 +16,17 @@ interface HeaderProps {
   onOpenApkModal?: () => void;
 }
 
-const TAB_TITLES: Record<NavTab, { title: string; subtitle: string }> = {
-  dashboard: { title: "Dashboard", subtitle: "Overview and personal productivity analytics" },
-  tasks: { title: "Daily Tasks", subtitle: "Active task queue and daily goals" },
-  discover: { title: "Discover Catalogue", subtitle: "Search and explore global movies and web series" },
-  movies: { title: "Movie Tracker", subtitle: "Planned, watching, and completed films" },
-  series: { title: "Series Tracker", subtitle: "Episodic season tracking and progress" },
-  archive: { title: "Entertainment Archive", subtitle: "Permanent archive of completed media" },
-  plan: { title: "PLAN Module", subtitle: "Weekly, monthly, and yearly horizon planning" },
-  activity: { title: "Activity History", subtitle: "Chronological completion timeline" },
-  statistics: { title: "Statistics & Insights", subtitle: "Calculated productivity and media analytics" },
-  settings: { title: "System Settings", subtitle: "Local storage preferences and backup management" },
+const TAB_TITLES: Record<NavTab, string> = {
+  dashboard: "Dashboard",
+  tasks: "Daily Tasks",
+  discover: "Discover Catalogue",
+  movies: "Movie Tracker",
+  series: "Series Tracker",
+  archive: "Entertainment Archive",
+  plan: "PLAN",
+  activity: "Activity",
+  statistics: "Statistics",
+  settings: "Settings",
 };
 
 export const Header: React.FC<HeaderProps> = ({
@@ -78,15 +78,9 @@ export const Header: React.FC<HeaderProps> = ({
           <Menu className="w-5 h-5" />
         </button>
 
-        <div>
-          <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 tracking-tight">
-            <span>Welcome back, {userName}</span>
-            <span className="text-base sm:text-lg">👋</span>
-          </h1>
-          <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate max-w-[180px] sm:max-w-none">
-            {TAB_TITLES[currentTab]?.subtitle || "Every day counts. Every completion stays."}
-          </p>
-        </div>
+        <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+          {TAB_TITLES[currentTab] || "DAYMARK"}
+        </h1>
       </div>
 
       {/* Center Search Bar with Visual Ctrl+K Hint & Smooth Expansion */}
